@@ -56,7 +56,7 @@ contract HomeTransaction {
         realtorFee = _realtorFee;
     }
 
-    function sellerSignContract() public payable {
+    function sellerSignContract() public {
         require(seller == msg.sender, "Only seller can sign contract");
 
         require(contractState == ContractState.WaitingSellerSignature, "Wrong contract state");
@@ -113,7 +113,6 @@ contract HomeTransaction {
 
         contractState = ContractState.Rejected;
 
-        seller.transfer(deposit-realtorFee);
-        realtor.transfer(realtorFee);
+        buyer.transfer(deposit);
     }
 }

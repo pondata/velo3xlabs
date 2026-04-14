@@ -8,6 +8,10 @@ const bodyParser = require('body-parser');
 const config = require('./config/config');
 require('dotenv').config();
 
+mongoose.connect(config.localDB, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => console.log('MongoDB connected'))
+  .catch(err => console.error('MongoDB connection error:', err));
+
 const app = express();
 const server = http.createServer(app);
 const corsOptions = {
@@ -20,6 +24,8 @@ const corsOptions = {
 app.use(express.static(path.join(__dirname, 'uploads')));
 
 app.use(cors(corsOptions));
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
 
 const users = require('./routes/users');
 const auth = require('./routes/auth');
@@ -34,6 +40,10 @@ app.use('/api/auth', auth);
 app.use('/api/common', common);
 app.use('/api/property', property);
 app.use('/api/email', email);
+
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5001;
 
